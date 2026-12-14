@@ -21,9 +21,24 @@ describe('dashboard status helpers', () => {
     expect(Object.keys(TABLE_STATUS_LABELS)).toHaveLength(10);
     expect(TABLE_STATUS_LABELS.overdue).toBe('Просрочен');
     expect(TABLE_STATUS_LABELS.awaiting_signature).toBe('Ожидает подписания');
+    expect(TABLE_STATUS_LABELS.rejected).toBe('Отказ');
+    // Figma §07 + table `12:11094` — only these seven badge labels in UI.
+    const FIGMA_BADGE_LABELS = new Set([
+      'На рассмотрении',
+      'Одобрена',
+      'Ожидает подписания',
+      'Действующий',
+      'Просрочен',
+      'Погашен',
+      'Отказ',
+    ]);
+    const uniqueLabels = new Set(Object.values(TABLE_STATUS_LABELS));
+    expect([...uniqueLabels].sort()).toEqual([...FIGMA_BADGE_LABELS].sort());
+    expect(TABLE_STATUS_LABELS.needs_documents).toBe('Одобрена');
+    expect(TABLE_STATUS_LABELS.needs_bank_details).toBe('Одобрена');
     expect(statusTone('active')).toBe('success');
-    expect(statusTone('archived')).toBe('muted');
-    expect(statusTone('repaid')).toBe('muted');
+    expect(statusTone('archived')).toBe('success');
+    expect(statusTone('repaid')).toBe('success');
     expect(statusTone('under_review')).toBe('neutral');
     expect(statusTone('approved')).toBe('success');
     expect(statusTone('rejected')).toBe('error');

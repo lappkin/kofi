@@ -90,7 +90,7 @@
 - **Figma:** [02](https://www.figma.com/design/iZLAyIb9M2YtjcgethHNvn/Кофи-Личный-кабинет?node-id=107-19215) — `12:11094`, `83:11996`, `84:12174`, `85:12957`, `185:17509`, `82:11843`, `166:17299`, `166:17447`.
 - **Reuse:** `DashboardPage`, `AdvancesTable`, `Currency`, scenarios в `PrototypeControls`.
 - **Критерии:** скриншотный QA всех 8 frames §02.
-- **Статус:** `partial` (Default/`12:11094` via scenario **Все статусы**: no Informer, table rows + limit 5 670 000/8 100 000 synced 2026-12-13; Exhausted `82:11843` visual sync; **first-approved** `84:12174`: progress bar restored + table rate/share; **needs-documents** `166:17299`: progress + badge «Одобрена» + docs Informer; Pending/Rejected/Incomplete Bank — wired; full §02 pixel QA остаётся)
+- **Статус:** `partial` (Default/`12:11094` via scenario **Все статусы**: no Informer, table rows + limit 5 670 000/8 100 000 synced 2026-12-13; Exhausted `82:11843` visual sync; **first-approved** `84:12174`: progress bar restored + table rate/share; **needs-documents** `166:17299`: progress + badge «Одобрена» + docs Informer; Pending/Rejected/Incomplete Bank — wired; **badge labels** aligned to Figma 7-set (rejected→«Отказ», needs_*→«Одобрена» UI); full §02 pixel QA остаётся)
 
 ### E-03 · First advance calculator
 - **Необходимые изменения:** UI «Выбор суммы»; Fast/Balanced ± Deferral; validation empty/min/max; calculating/error; tooltip срока.
@@ -126,7 +126,7 @@
 - **Figma:** [07](https://www.figma.com/design/iZLAyIb9M2YtjcgethHNvn/Кофи-Личный-кабинет?node-id=107-19220) `66:8651`, `66:8921`, `66:9271`, `66:9615`, `66:9946`.
 - **Reuse:** `AdvanceDetailView`, `lib/advanceDetail`, `status.ts` (расширить модель).
 - **Критерии:** 5 карточек §07.
-- **Статус:** `partial` (`overdue` first-class + баннер; repaid≈archived; pixel QA Overdue остаётся)
+- **Статус:** `partial` (`overdue` first-class + баннер; repaid≈archived; **status badges** §07/`12:11094` labels exact: На рассмотрении / Одобрена / Ожидает подписания / Действующий / Просрочен / Погашен / Отказ; PrototypeControls application chips = APPLICATION_CARD_STATUSES only; pixel QA Overdue остаётся)
 
 ### E-08 · Early repayment
 - **Необходимые изменения:** Default / Copied / **Loading** / Error; layout реквизитов.

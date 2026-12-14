@@ -1,4 +1,3 @@
-import { Download, FileText } from 'lucide-react';
 import type { Advance, AdvanceApplication } from '@/data/mockData';
 import { DAILY_RATE_PERCENT } from '@/lib/financialCalculations';
 import {
@@ -13,7 +12,9 @@ import {
   type AdvanceDocItem,
 } from '@/lib/advanceDetail';
 import { formatDailyRate, formatPercent } from '@/lib/format';
+import { AssetIcon } from './AssetIcon';
 import { Currency } from './Currency';
+import { icons } from './icons';
 import { PageHeader } from './PageHeader';
 import { StatusBadge } from './StatusBadge';
 import { Button } from './ui/Button';
@@ -338,8 +339,8 @@ function TransactionHistory({
       <h2 className="mb-3 text-[20px] font-semibold leading-7 text-ink">История операций</h2>
       {transactions.length === 0 ? (
         <div className="flex min-h-[160px] flex-col items-center justify-center py-8 text-center">
-          <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-bg text-muted">
-            <FileText className="size-5" strokeWidth={1.5} aria-hidden />
+          <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-bg">
+            <AssetIcon src={icons.file24} alt="" />
           </div>
           <p className="text-[16px] font-semibold leading-6 text-ink">Операций пока нет</p>
         </div>
@@ -395,8 +396,8 @@ function DocumentsCard({
         {docs.map((doc) => (
           <li key={doc.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-bg text-muted">
-                <FileText className="size-5" strokeWidth={1.5} aria-hidden />
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-bg">
+                <AssetIcon src={icons.file24} alt="" />
               </div>
               <div className="min-w-0">
                 <p className="truncate text-[14px] font-medium leading-5 text-ink">{doc.name}</p>
@@ -405,11 +406,11 @@ function DocumentsCard({
             </div>
             <button
               type="button"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-brand transition-colors hover:bg-brandtint"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-brandtint"
               aria-label={`Скачать ${doc.name}`}
               onClick={() => onDownload?.(doc)}
             >
-              <Download className="size-4" strokeWidth={1.75} />
+              <AssetIcon src={icons.download20} alt="" />
             </button>
           </li>
         ))}

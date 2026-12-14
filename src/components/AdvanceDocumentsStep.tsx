@@ -1,5 +1,7 @@
-import { FileText, Loader2, Paperclip, X } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { AssetIcon } from './AssetIcon';
 import { Button } from './ui/Button';
+import { icons } from './icons';
 import { DOCUMENT_LAYOUTS } from '@/lib/documentLayouts';
 import { usePrototype, type DocSlotState } from '@/state/PrototypeContext';
 import type { DocSlotId } from '@/lib/documentLayouts';
@@ -140,11 +142,9 @@ function UploadSlot({
                     !
                   </span>
                 ) : (
-                  <FileText
-                    className="mt-0.5 size-6 shrink-0 text-[#9D9D9C]"
-                    strokeWidth={1.5}
-                    aria-hidden
-                  />
+                  <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center" aria-hidden>
+                    <AssetIcon src={icons.file24} alt="" />
+                  </span>
                 )}
                 <div className="min-w-0">
                   <p className="truncate text-[16px] leading-6 text-black">
@@ -163,13 +163,23 @@ function UploadSlot({
                     {state.progressPercent ?? 0}%
                   </span>
                 )}
+                {(state.status === 'uploaded' || state.status === 'error') && (
+                  <button
+                    type="button"
+                    className="inline-flex size-6 items-center justify-center"
+                    aria-label="Превью файла"
+                    onClick={() => {}}
+                  >
+                    <AssetIcon src={icons.image20} alt="" />
+                  </button>
+                )}
                 <button
                   type="button"
-                  className="inline-flex size-6 items-center justify-center text-[#9D9D9C] hover:text-[#202124]"
+                  className="inline-flex size-6 items-center justify-center"
                   aria-label="Удалить файл"
                   onClick={onClear}
                 >
-                  <X className="size-5" strokeWidth={1.75} />
+                  <AssetIcon src={icons.xMark20} alt="" />
                 </button>
               </div>
             </div>
@@ -216,7 +226,7 @@ function FilePickButton({
         }}
       />
       <span className="inline-flex h-10 min-w-[128px] items-center justify-center gap-0.5 rounded-[12px] bg-[#D0D0D0]/50 px-4 text-[14px] font-semibold leading-5 text-black">
-        <Paperclip className="size-5" strokeWidth={1.75} aria-hidden />
+        <AssetIcon src={icons.paperclip} alt="" />
         <span className="px-1">{label}</span>
       </span>
     </label>

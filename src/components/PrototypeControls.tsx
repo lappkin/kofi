@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   accountForScenario,
+  APPLICATION_CARD_STATUSES,
   APPLICATION_STATUS_LABELS,
   cloneAccount,
   DEMO_BANK_ACCOUNTS,
@@ -9,7 +10,6 @@ import {
   SCENARIO_LABELS,
   withApplicationStatus,
   withProfileDocumentsState,
-  type ApplicationStatus,
   type Advance,
   type AdvanceApplication,
   type AdvanceStatus,
@@ -58,13 +58,12 @@ const DASHBOARD_LABELS: Partial<Record<PrototypeScenario, string>> = {
   'first-approved': 'Первая заявка одобрена',
   'needs-documents': 'Нужны документы',
   'needs-bank': 'Нужны реквизиты',
-  rejected: 'Отклонена',
+  rejected: 'Отказ',
 };
 
 const ADVANCE_DETAIL_STATUSES: AdvanceStatus[] = ['active', 'overdue', 'archived'];
-const APPLICATION_DETAIL_STATUSES = Object.keys(
-  APPLICATION_STATUS_LABELS,
-) as ApplicationStatus[];
+/** Figma §07 + `12:11094` — без внутренних needs_documents / needs_bank_details. */
+const APPLICATION_DETAIL_STATUSES = [...APPLICATION_CARD_STATUSES];
 
 const PROFILE_DOC_STATES: ProfileDocumentsStateId[] = [
   'missing',
@@ -378,7 +377,11 @@ export function PrototypeControls() {
         return APPLICATION_DETAIL_STATUSES.map((status) => ({
           id: status,
           label: APPLICATION_STATUS_LABELS[status],
-          active: app.status === status,
+          // Internal needs_* flows surface as «Одобрена» — highlight that chip.
+          active:
+            app.status === status ||
+            (status === 'approved' &&
+              (app.status === 'needs_documents' || app.status === 'needs_bank_details')),
           onSelect: () => {
             clearInformerDismissal(app.id);
             updateAccount((prev) => withApplicationStatus(prev, app.id, status));
@@ -626,7 +629,7 @@ export function PrototypeControls() {
                 className={chromeButtonClass}
                 onClick={() => setPage('landing-zvonko')}
               >
-                Лендинг Zvonko
+                Лендинг Звонко
               </button>
               <button type="button" className={chromeButtonClass} onClick={() => setPage('login')}>
                 Вход
@@ -640,8 +643,8 @@ export function PrototypeControls() {
               </button>
               <p className="max-w-[280px] text-[10px] leading-snug text-muted">
                 {onLanding
-                  ? 'CTA лендинга → регистрация/вход. Q2: #/set-password — demo recovery.'
-                  : 'Login server error: server@error.test. Register: ServerErr1. Invalid invite: #/register-invalid.'}
+                  ? 'Кнопки лендинга → регистрация/вход. Восстановление пароля: #/set-password.'
+                  : 'Ошибка входа: server@error.test. Ошибка регистрации: ServerErr1. Недействительное приглашение: #/register-invalid.'}
               </p>
             </div>
           )}

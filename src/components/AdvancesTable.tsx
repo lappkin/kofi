@@ -1,8 +1,10 @@
-import { ChevronRight, FileText } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { Advance } from '@/data/mockData';
 import { formatDailyRate, formatPercent } from '@/lib/format';
 import { rowFromAdvance, type AdvanceTableRow } from '@/lib/status';
+import { AssetIcon } from './AssetIcon';
 import { Currency } from './Currency';
+import { icons } from './icons';
 import { StatusBadge } from './StatusBadge';
 import { Button } from './ui/Button';
 import { usePrototype } from '@/state/PrototypeContext';
@@ -45,8 +47,8 @@ export function AdvancesTable({
       {items.length === 0 ? (
         showRichEmpty ? (
           <div className="flex min-h-[200px] flex-col items-center justify-center px-6 py-8 text-center">
-            <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-[#F2F3F5] text-[#9D9D9C]">
-              <FileText className="size-5" strokeWidth={1.5} aria-hidden />
+            <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-[#F2F3F5]">
+              <AssetIcon src={icons.file24} alt="" />
             </div>
             <p className="text-[16px] font-medium leading-6 text-black">
               {emptyTitle ?? 'У вас пока нет действующих авансов'}
@@ -155,12 +157,7 @@ export function AdvancesTable({
                     </td>
                   )}
                   <td className="overflow-visible px-3 align-middle">
-                    <StatusBadge
-                      status={row.status}
-                      label={
-                        isArchive && row.status === 'rejected' ? 'Отказ' : undefined
-                      }
-                    />
+                    <StatusBadge status={row.status} />
                   </td>
                   <td className="px-3 text-right align-middle">
                     <ChevronRight

@@ -109,19 +109,6 @@ export function AdvancesPage() {
             </div>
           </Modal>
         )}
-
-        <div className="mx-auto mt-2 w-full max-w-[1312px] pb-6">
-          <button
-            type="button"
-            className="text-[14px] font-medium text-brand hover:underline"
-            onClick={() => {
-              closeEarlyRepayment();
-              setPage('dashboard');
-            }}
-          >
-            Вернуться в личный кабинет →
-          </button>
-        </div>
       </>
     );
 

@@ -308,10 +308,10 @@ export const PROFILE_DOCUMENTS_BY_STATE: Record<ProfileDocumentsStateId, Uploade
 };
 
 export const PROFILE_DOCUMENTS_STATE_LABELS: Record<ProfileDocumentsStateId, string> = {
-  missing: 'Missing',
-  'under-review': 'Under Review',
-  'partially-rejected': 'Partially Rejected',
-  verified: 'Verified',
+  missing: 'Нет документов',
+  'under-review': 'На проверке',
+  'partially-rejected': 'Частичный отказ',
+  verified: 'Верифицированы',
 };
 
 export function documentsForProfileState(state: ProfileDocumentsStateId): UploadedDocument[] {
@@ -474,14 +474,27 @@ export function formatRuToday(): string {
   return `${dd}.${mm}.${now.getFullYear()}`;
 }
 
+/**
+ * Подписи бейджей — Figma §07 `107:19220` + таблица `12:11094`.
+ * `needs_documents` / `needs_bank_details` — внутренние состояния флоу;
+ * в таблице показываются как «Одобрена» (`StatusBadge`).
+ */
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
   under_review: 'На рассмотрении',
   approved: 'Одобрена',
-  rejected: 'Отклонена',
-  needs_documents: 'Нужны документы',
-  needs_bank_details: 'Нужны реквизиты',
+  rejected: 'Отказ',
+  needs_documents: 'Одобрена',
+  needs_bank_details: 'Одобрена',
   awaiting_signature: 'Ожидает подписания',
 };
+
+/** Статусы заявки, которые есть как бейджи в макетах §07 / ЛК (без внутренних флоу-состояний). */
+export const APPLICATION_CARD_STATUSES = [
+  'under_review',
+  'approved',
+  'awaiting_signature',
+  'rejected',
+] as const satisfies readonly ApplicationStatus[];
 
 export const ADVANCE_STATUS_LABELS: Record<AdvanceStatus, string> = {
   active: 'Действующий',
@@ -949,7 +962,7 @@ export const SCENARIO_LABELS: Record<PrototypeScenario, string> = {
   overdue: 'Просроченный аванс',
   'all-statuses': 'Все статусы',
   'profile-bank-empty': 'Профиль: нет реквизитов',
-  rejected: 'Отклонена',
+  rejected: 'Отказ',
 };
 
 /**

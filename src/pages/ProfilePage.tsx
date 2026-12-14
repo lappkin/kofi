@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Eye,
-  FileText,
-  ImageIcon,
-  Paperclip,
-  X,
-} from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { AssetIcon } from '@/components/AssetIcon';
 import { BankDetailsForm } from '@/components/BankDetailsForm';
 import { icons } from '@/components/icons';
@@ -490,7 +481,7 @@ function ProfileBankBanner({
         aria-label="Скрыть"
         onClick={onDismiss}
       >
-        <X className="size-5" strokeWidth={1.75} aria-hidden />
+        <AssetIcon src={icons.xMark20} alt="" />
       </button>
     </div>
   );
@@ -568,7 +559,7 @@ function ProfileDocSlot({
             className="mt-3 inline-flex h-10 min-w-[128px] items-center justify-center gap-0.5 rounded-[12px] bg-[#D0D0D0]/50 px-4 text-[14px] font-semibold leading-5 text-black"
             onClick={onAction}
           >
-            <Paperclip className="size-5" strokeWidth={1.75} aria-hidden />
+            <AssetIcon src={icons.paperclip} alt="" />
             <span className="px-1">Загрузить</span>
           </button>
         </div>
@@ -585,11 +576,9 @@ function ProfileDocSlot({
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
                 {isVerified ? (
-                  <CheckCircle2
-                    className="mt-0.5 size-6 shrink-0 text-[#2FC26E]"
-                    strokeWidth={1.75}
-                    aria-hidden
-                  />
+                  <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center" aria-hidden>
+                    <AssetIcon src={icons.successCheck24} alt="" />
+                  </span>
                 ) : isRejected ? (
                   <span
                     className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#F53C14]/15 text-[14px] font-semibold text-[#F53C14]"
@@ -598,11 +587,9 @@ function ProfileDocSlot({
                     !
                   </span>
                 ) : (
-                  <FileText
-                    className="mt-0.5 size-6 shrink-0 text-[#9D9D9C]"
-                    strokeWidth={1.5}
-                    aria-hidden
-                  />
+                  <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center" aria-hidden>
+                    <AssetIcon src={icons.file24} alt="" />
+                  </span>
                 )}
                 <div className="min-w-0">
                   <p className="truncate text-[16px] leading-6 text-black">
@@ -618,29 +605,29 @@ function ProfileDocSlot({
               <div className="flex shrink-0 items-center gap-3">
                 <button
                   type="button"
-                  className="inline-flex size-6 items-center justify-center text-[#9D9D9C] hover:text-[#202124]"
-                  aria-label="Просмотреть"
+                  className="inline-flex size-6 items-center justify-center"
+                  aria-label="Превью файла"
                   onClick={onAction}
                 >
-                  <ImageIcon className="size-5" strokeWidth={1.75} />
+                  <AssetIcon src={icons.image20} alt="" />
                 </button>
                 {isRejected ? (
                   <button
                     type="button"
-                    className="inline-flex size-6 items-center justify-center text-[#9D9D9C] hover:text-[#202124]"
+                    className="inline-flex size-6 items-center justify-center"
                     aria-label="Удалить файл"
                     onClick={onAction}
                   >
-                    <X className="size-5" strokeWidth={1.75} />
+                    <AssetIcon src={icons.xMark20} alt="" />
                   </button>
                 ) : (
                   <button
                     type="button"
-                    className="inline-flex size-6 items-center justify-center text-[#9D9D9C] hover:text-[#202124]"
+                    className="inline-flex size-6 items-center justify-center"
                     aria-label="Открыть"
                     onClick={onAction}
                   >
-                    <Eye className="size-5" strokeWidth={1.75} />
+                    <AssetIcon src={icons.eye20} alt="" />
                   </button>
                 )}
               </div>
@@ -654,7 +641,7 @@ function ProfileDocSlot({
                 className="mt-4 inline-flex h-10 min-w-[128px] items-center justify-center gap-0.5 rounded-[12px] bg-[#D0D0D0]/50 px-4 text-[14px] font-semibold leading-5 text-black"
                 onClick={onAction}
               >
-                <Paperclip className="size-5" strokeWidth={1.75} aria-hidden />
+                <AssetIcon src={icons.paperclip} alt="" />
                 <span className="px-1">Загрузить повторно</span>
               </button>
               {doc.rejectionHint && (

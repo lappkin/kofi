@@ -38,7 +38,8 @@ export function statusTone(status: TableStatus): StatusTone {
       return 'error';
     case 'archived':
     case 'repaid':
-      return 'muted';
+      // Figma §07 Advance Details / Repaid — success green «Погашен».
+      return 'success';
   }
 }
 
