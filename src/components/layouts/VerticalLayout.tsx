@@ -28,8 +28,8 @@ export function VerticalLayout({ children }: { children: ReactNode }) {
   const client = account.client;
 
   return (
-    <div className="relative min-h-screen bg-authbg font-sans text-ink">
-      <header className="relative z-10 flex h-[72px] max-h-[72px] min-h-[72px] w-full items-center justify-between bg-white py-2 pl-12 pr-6">
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-authbg font-sans text-ink">
+      <header className="relative z-10 flex h-[72px] max-h-[72px] min-h-[72px] w-full shrink-0 items-center justify-between bg-white py-2 pl-12 pr-6">
         <button
           type="button"
           className="flex items-center justify-center"
@@ -72,8 +72,8 @@ export function VerticalLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="flex min-h-[calc(100vh-72px)]">
-        <aside className="flex w-[270px] shrink-0 flex-col justify-between bg-white">
+      <div className="flex min-h-0 flex-1">
+        <aside className="flex h-full w-[270px] shrink-0 flex-col overflow-y-auto bg-white">
           <nav className="flex w-full shrink-0 flex-col pt-4">
             {PRIMARY.map((item) => {
               const active = isNavActive(page, item.page);
@@ -101,7 +101,7 @@ export function VerticalLayout({ children }: { children: ReactNode }) {
             })}
           </nav>
 
-          <div className="flex w-full shrink-0 flex-col gap-3 px-4 pb-5 pt-4">
+          <div className="mt-auto flex w-full shrink-0 flex-col gap-3 px-4 pb-5 pt-4">
             <div className="flex h-2 w-full shrink-0 flex-col items-start pb-1">
               <div className="h-px w-full bg-[#9AA3B059]" aria-hidden />
             </div>
@@ -130,7 +130,9 @@ export function VerticalLayout({ children }: { children: ReactNode }) {
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 px-10 pb-16 pt-10">{children}</main>
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-10 pb-16 pt-10">
+          {children}
+        </main>
       </div>
     </div>
   );

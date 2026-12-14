@@ -53,7 +53,7 @@ const DASHBOARD_LABELS: Partial<Record<PrototypeScenario, string>> = {
   /** One active advance, partially used limit */
   default: 'Частичный лимит',
   /** `12:11094` Dashboard / Default — multi-status table */
-  'all-statuses': 'Default',
+  'all-statuses': 'Все статусы',
   exhausted: 'Лимит исчерпан',
   'first-approved': 'Первая заявка одобрена',
   'needs-documents': 'Нужны документы',
