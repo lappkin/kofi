@@ -1,0 +1,29 @@
+---
+description: Token efficiency and minimal-change implementation standards for all work
+alwaysApply: true
+---
+
+# Token Efficiency and Implementation
+
+## Scope of work
+
+- Read only files directly relevant to the current task.
+- Do not repeatedly analyse the entire codebase.
+- Reuse existing components, utilities, routes and styles.
+- Make minimal, targeted changes.
+- Do not refactor unrelated code.
+- Do not regenerate existing screens.
+- Do not introduce new dependencies unless necessary.
+- Preserve all approved UI and UX decisions.
+
+## Communication and output
+
+- Do not generate extensive explanations or documentation.
+- Do not output entire files in the chat.
+- Keep final responses concise: changes, verification, remaining issues.
+
+## Testing and progress
+
+- Run focused tests during implementation.
+- Run comprehensive tests after completing a milestone.
+- Update PROTOTYPE_PLAN.md with implementation progress.

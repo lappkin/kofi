@@ -12,13 +12,24 @@ export const MIN_ADVANCE_AMOUNT = 10_000;
 export const MIN_MONTHS = 1;
 export const MAX_MONTHS = 12;
 export const DAILY_RATE_PERCENT = 0.07;
+/** Daily rate as a decimal fraction for demo commission (0.07% → 0.0007). */
+export const DAILY_RATE_FRACTION = DAILY_RATE_PERCENT / 100;
+export const DAYS_PER_YEAR = 365;
 export const FAST_REPAYMENT_SHARE = 100;
 export const BALANCED_MIN_SHARE = 30;
 export const BALANCED_MAX_SHARE = 100;
 export const DEFAULT_BALANCED_SHARE = 50;
-export const DEFAULT_AMOUNT = 538_875;
+/** Fits remaining limit after the demo active advance repayment (~218 875 ₽). */
+/** Демо-сумма как в макете First Advance / Balanced / Deferral. */
+export const DEFAULT_AMOUNT = 4_000_000;
 export const DEFAULT_MONTHS = 12;
+/** Как в макете First Advance / Deferral — отсрочка «Да» по умолчанию. */
+export const DEFAULT_DEFERRAL_QUARTERS = 1;
+export const MAX_DEFERRAL_QUARTERS = 1;
 export const EXAMPLE_REVENUE = 100_000;
+
+/** Fixed demo issue date for expected payment labels in the calculator. */
+export const DEMO_ISSUE_DATE = { year: 2026, month: 10, day: 20 };
 
 export type RepaymentMethod = 'fast' | 'balanced';
 
@@ -50,6 +61,57 @@ export function revenueSplit(exampleRevenue: number, repaymentShare: number) {
   const repaymentAmount = (exampleRevenue * share) / 100;
   const userAmount = exampleRevenue - repaymentAmount;
   return { repaymentAmount, userAmount };
+}
+
+/**
+ * DEMO: commission = amount × 0.07%/day × (months × 365 / 12).
+ * Not a production Ko-Fi Credo rule — see PROTOTYPE_PLAN.md.
+ */
+export function demoPeriodDays(months: number): number {
+  const safeMonths = clamp(Math.round(months), MIN_MONTHS, MAX_MONTHS);
+  return (safeMonths * DAYS_PER_YEAR) / 12;
+}
+
+export function demoCommission(amount: number, months: number): number {
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  return Math.round(amount * DAILY_RATE_FRACTION * demoPeriodDays(months));
+}
+
+export function demoTotalReturn(amount: number, commission: number): number {
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  return Math.round(amount) + Math.round(commission);
+}
+
+function addCalendarMonths(
+  base: { year: number; month: number; day: number },
+  monthsToAdd: number,
+): { year: number; month: number; day: number } {
+  const index = base.month - 1 + monthsToAdd;
+  const year = base.year + Math.floor(index / 12);
+  const month = ((index % 12) + 12) % 12 + 1;
+  return { year, month, day: base.day };
+}
+
+function formatRuDate(parts: { year: number; month: number; day: number }): string {
+  const dd = String(parts.day).padStart(2, '0');
+  const mm = String(parts.month).padStart(2, '0');
+  return `${dd}.${mm}.${parts.year}`;
+}
+
+/**
+ * DEMO expected dates from a fixed issue anchor + deferral quarters.
+ * Deferral shifts the first payment by 3 months per quarter.
+ */
+export function demoExpectedDates(months: number, deferralQuarters: number) {
+  const safeMonths = clamp(Math.round(months), MIN_MONTHS, MAX_MONTHS);
+  const deferral = clamp(Math.round(deferralQuarters), 0, MAX_DEFERRAL_QUARTERS);
+  const firstPayment = addCalendarMonths(DEMO_ISSUE_DATE, 3 + deferral * 3);
+  const expectedRepayment = addCalendarMonths(DEMO_ISSUE_DATE, safeMonths);
+  return {
+    firstPaymentDate: formatRuDate(firstPayment),
+    expectedRepaymentDate: formatRuDate(expectedRepayment),
+    deferralQuarters: deferral,
+  };
 }
 
 export function usedLimitRatio(used: number, total: number): number {
@@ -91,6 +153,7 @@ export type CalculatorInputs = {
   method: RepaymentMethod;
   balancedShare: number;
   availableLimit: number;
+  deferralQuarters?: number;
 };
 
 export type CalculatorSummary = {
@@ -101,6 +164,13 @@ export type CalculatorSummary = {
   repaymentShare: number;
   userShare: number;
   maxAmount: number;
+  deferralQuarters: number;
+  /** DEMO commission for the selected period; null when amount is invalid. */
+  commission: number | null;
+  /** DEMO total return = amount + commission; null when amount is invalid. */
+  totalReturn: number | null;
+  firstPaymentDate: string;
+  expectedRepaymentDate: string;
   example: { repaymentAmount: number; userAmount: number };
   validation: AmountValidation;
   canContinue: boolean;
@@ -108,20 +178,38 @@ export type CalculatorSummary = {
 
 export function calculateSummary(inputs: CalculatorInputs): CalculatorSummary {
   const months = clamp(Math.round(inputs.months), MIN_MONTHS, MAX_MONTHS);
+  const deferralQuarters = clamp(
+    Math.round(inputs.deferralQuarters ?? DEFAULT_DEFERRAL_QUARTERS),
+    0,
+    MAX_DEFERRAL_QUARTERS,
+  );
   const maxAmount = maxAmountForPeriod(inputs.availableLimit, months);
   const repaymentShare = effectiveRepaymentShare(inputs.method, inputs.balancedShare);
   const userShare = userRevenueShare(repaymentShare);
   const validation = validateAdvanceAmount(inputs.amount, maxAmount);
   const example = revenueSplit(EXAMPLE_REVENUE, repaymentShare);
+  const amount = validation.ok ? validation.amount : inputs.amount;
+  const commission =
+    validation.ok && amount != null ? demoCommission(amount, months) : null;
+  const totalReturn =
+    validation.ok && amount != null && commission != null
+      ? demoTotalReturn(amount, commission)
+      : null;
+  const dates = demoExpectedDates(months, deferralQuarters);
 
   return {
-    amount: validation.ok ? validation.amount : inputs.amount,
+    amount,
     months,
     dailyRatePercent: DAILY_RATE_PERCENT,
     method: inputs.method,
     repaymentShare,
     userShare,
     maxAmount,
+    deferralQuarters,
+    commission,
+    totalReturn,
+    firstPaymentDate: dates.firstPaymentDate,
+    expectedRepaymentDate: dates.expectedRepaymentDate,
     example,
     validation,
     canContinue: validation.ok,

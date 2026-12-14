@@ -10,7 +10,8 @@ body,
 
 body {
   background: #f4f5f6;
-  color: #171717;
+  color: #202124;
+  font-family: Rubik, Inter, system-ui, sans-serif;
 }
 
 input[type='range'] {
@@ -26,6 +27,7 @@ input[type='range']:focus {
   outline: none;
 }
 
+/* Кредо / Slider — активный #351747, трек #E9E6ED, бегунок 20 с обводкой brand */
 input[type='range']::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 3px;
@@ -35,9 +37,9 @@ input[type='range']::-webkit-slider-runnable-track {
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -6px;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
   border-radius: 999px;
   background: #ffffff;
   border: 5px solid #351747;
@@ -51,8 +53,8 @@ input[type='range']::-moz-range-track {
 }
 
 input[type='range']::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 999px;
   background: #ffffff;
   border: 5px solid #351747;

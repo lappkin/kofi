@@ -1,104 +1,173 @@
-import { ArrowRight, FileText } from 'lucide-react';
+import { ChevronRight, FileText } from 'lucide-react';
 import type { Advance } from '@/data/mockData';
 import { formatDailyRate, formatPercent } from '@/lib/format';
+import { rowFromAdvance, type AdvanceTableRow } from '@/lib/status';
 import { Currency } from './Currency';
 import { StatusBadge } from './StatusBadge';
 import { Button } from './ui/Button';
-import { Tooltip } from './ui/Tooltip';
 import { usePrototype } from '@/state/PrototypeContext';
 
 export function AdvancesTable({
   advances,
+  rows,
   emptyLabel = 'Нет действующих авансов',
+  emptyTitle,
+  emptyDescription,
   heading = 'Мои авансы',
   canRequestAdvance = false,
   onRequestAdvance,
+  variant = 'default',
 }: {
-  advances: Advance[];
+  advances?: Advance[];
+  rows?: AdvanceTableRow[];
   emptyLabel?: string;
+  emptyTitle?: string;
+  emptyDescription?: string;
   heading?: string;
   canRequestAdvance?: boolean;
   onRequestAdvance?: () => void;
+  /** Archive / Populated `35:19264` — колонка «Дата погашения», бейдж «Отказ». */
+  variant?: 'default' | 'archive';
 }) {
-  const { showOutOfScopeToast } = usePrototype();
-  const showRichEmpty = advances.length === 0 && Boolean(onRequestAdvance);
+  const { openAdvance } = usePrototype();
+  const items = rows ?? (advances ?? []).map(rowFromAdvance);
+  const showRichEmpty =
+    items.length === 0 && (Boolean(onRequestAdvance) || Boolean(emptyTitle));
+  const isArchive = variant === 'archive';
 
   return (
     <div className="w-full min-w-0">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-[20px] font-semibold leading-7 text-ink">{heading}</h2>
-      </div>
-      {advances.length === 0 ? (
+      {heading ? (
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-[20px] font-medium leading-7 text-black">{heading}</h2>
+        </div>
+      ) : null}
+      {items.length === 0 ? (
         showRichEmpty ? (
           <div className="flex min-h-[200px] flex-col items-center justify-center px-6 py-8 text-center">
-            <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-bg text-muted">
+            <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-[#F2F3F5] text-[#9D9D9C]">
               <FileText className="size-5" strokeWidth={1.5} aria-hidden />
             </div>
-            <p className="text-[16px] font-semibold leading-6 text-ink">
-              У вас пока нет действующих авансов
+            <p className="text-[16px] font-medium leading-6 text-black">
+              {emptyTitle ?? 'У вас пока нет действующих авансов'}
             </p>
-            <p className="mt-1.5 max-w-[360px] text-[14px] leading-5 text-muted">
-              Оформите первый аванс, и он появится в этом разделе.
-            </p>
-            {canRequestAdvance && (
-              <Button variant="secondary" className="mt-4 h-10" onClick={onRequestAdvance}>
-                Получить новый аванс <ArrowRight className="size-4" strokeWidth={1.75} />
+            {emptyDescription ? (
+              <p className="mt-1.5 max-w-[360px] text-[14px] leading-5 text-[#666A73]">
+                {emptyDescription}
+              </p>
+            ) : onRequestAdvance ? (
+              <p className="mt-1.5 max-w-[360px] text-[14px] leading-5 text-[#666A73]">
+                Оформите первый аванс, и он появится в этом разделе.
+              </p>
+            ) : null}
+            {canRequestAdvance && onRequestAdvance ? (
+              <Button
+                className="mt-4 h-10 rounded-[16px] bg-[#2C1249] hover:bg-[#24103c]"
+                onClick={onRequestAdvance}
+              >
+                Получить новый аванс
               </Button>
-            )}
+            ) : null}
           </div>
         ) : (
-          <p className="py-8 text-[14px] text-muted">{emptyLabel}</p>
+          <p className="py-8 text-[14px] text-[#666A73]">{emptyLabel}</p>
         )
       ) : (
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[720px] table-auto border-collapse">
+          <table className="w-full min-w-[1042px] table-fixed border-collapse">
+            <colgroup>
+              {isArchive ? (
+                <>
+                  <col className="w-[242px]" />
+                  <col className="w-[120px]" />
+                  <col className="w-[132px]" />
+                  <col className="w-[124px]" />
+                  <col className="w-[176px]" />
+                  <col className="w-[200px]" />
+                  <col className="w-[48px]" />
+                </>
+              ) : (
+                <>
+                  <col className="w-[16%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[18%]" />
+                  <col className="w-[6%]" />
+                </>
+              )}
+            </colgroup>
             <thead>
-              <tr className="text-[14px] font-medium leading-[17px] text-muted">
-                <th className="pb-3 pr-4 text-left font-medium">Соглашение и дата</th>
-                <th className="pb-3 pr-4 text-left font-medium">Статус</th>
-                <th className="pb-3 pr-4 text-right font-medium">Сумма аванса</th>
-                <th className="pb-3 pr-4 text-right font-medium">К погашению</th>
-                <th className="pb-3 pr-4 text-right font-medium">Ставка в день</th>
-                <th className="pb-3 pr-4 text-right font-medium">
-                  <Tooltip label="Часть будущих стриминговых доходов, которую вы продолжите получать во время погашения аванса">
-                    <span className="border-b border-dotted border-muted">Ваша доля доходов</span>
-                  </Tooltip>
+              <tr className="text-[12px] font-medium leading-5 text-[#9D9D9C]">
+                <th className="px-3 py-2 text-left font-medium">№ Договора</th>
+                <th className="px-3 py-2 text-left font-medium">Дата договора</th>
+                <th className="px-3 py-2 text-left font-medium">
+                  {isArchive ? 'Сумма' : 'Сумма аванса'}
                 </th>
-                <th className="pb-3 text-right font-medium">
-                  <span className="sr-only">Подробнее</span>
+                <th className="px-3 py-2 text-left font-medium">Ставка</th>
+                {isArchive ? (
+                  <th className="px-3 py-2 text-left font-medium">Дата погашения</th>
+                ) : (
+                  <th className="px-3 py-2 text-left font-medium">
+                    Доля доходов
+                    <br />в погашение
+                  </th>
+                )}
+                <th className="px-3 py-2 text-left font-medium">Статус</th>
+                <th className="px-3 py-2 text-right font-medium">
+                  <span className="sr-only">Открыть</span>
                 </th>
               </tr>
             </thead>
             <tbody>
-              {advances.map((row) => (
-                <tr key={row.id} className="border-t border-border text-[14px]">
-                  <td className="py-4 pr-4 align-middle">
-                    <div className="font-semibold leading-5 text-ink">{row.agreement}</div>
-                    <div className="font-normal leading-[17px] text-muted">{row.date}</div>
+              {items.map((row) => (
+                <tr
+                  key={row.id}
+                  className="h-[59px] cursor-pointer border-t border-[#E8E8E8] text-[14px] hover:bg-[#F2F3F5]/60"
+                  onClick={() => openAdvance(row.id)}
+                >
+                  <td
+                    className={`px-3 align-middle leading-5 text-black ${
+                      row.kind === 'application' && row.agreement === '—'
+                        ? 'font-normal'
+                        : 'font-bold'
+                    }`}
+                  >
+                    {row.agreement === '—'
+                      ? row.agreement
+                      : `№ ${row.agreement}`}
                   </td>
-                  <td className="py-4 pr-4 align-middle">
-                    <StatusBadge status={row.status} />
-                  </td>
-                  <td className="py-4 pr-4 text-right font-medium tabular-nums leading-5 text-ink">
+                  <td className="px-3 align-middle leading-5 text-black">{row.date}</td>
+                  <td className="px-3 align-middle tabular-nums leading-5 text-black">
                     <Currency value={row.originalAmount} />
                   </td>
-                  <td className="py-4 pr-4 text-right font-medium tabular-nums leading-5 text-ink">
-                    <Currency value={row.outstanding} />
+                  <td className="px-3 align-middle tabular-nums leading-5 text-black">
+                    {`${formatDailyRate(row.dailyRatePercent)} в день`}
                   </td>
-                  <td className="py-4 pr-4 text-right tabular-nums leading-5 text-ink">
-                    {formatDailyRate(row.dailyRatePercent)}
+                  {isArchive ? (
+                    <td className="px-3 align-middle leading-5 text-black">
+                      {row.repaymentDate ?? '—'}
+                    </td>
+                  ) : (
+                    <td className="px-3 align-middle tabular-nums leading-5 text-black">
+                      {formatPercent(row.userRevenueShare)}
+                    </td>
+                  )}
+                  <td className="overflow-visible px-3 align-middle">
+                    <StatusBadge
+                      status={row.status}
+                      label={
+                        isArchive && row.status === 'rejected' ? 'Отказ' : undefined
+                      }
+                    />
                   </td>
-                  <td className="py-4 pr-4 text-right font-medium tabular-nums leading-5 text-ink">
-                    {formatPercent(row.userRevenueShare)}
-                  </td>
-                  <td className="py-4 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      className="font-medium leading-5 text-brand"
-                      onClick={showOutOfScopeToast}
-                    >
-                      Подробнее →
-                    </button>
+                  <td className="px-3 text-right align-middle">
+                    <ChevronRight
+                      className="ml-auto size-[18px] text-[#9D9D9C]"
+                      strokeWidth={1.75}
+                      aria-hidden
+                    />
                   </td>
                 </tr>
               ))}

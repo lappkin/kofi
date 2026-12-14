@@ -9,5 +9,7 @@ export function Card({
   className?: string;
   padding?: string;
 }) {
-  return <section className={`rounded-card bg-white ${padding} ${className}`}>{children}</section>;
+  return (
+    <section className={`rounded-card bg-surface ${padding} ${className}`}>{children}</section>
+  );
 }

@@ -4,6 +4,9 @@ import {
   BALANCED_MIN_SHARE,
   EXAMPLE_REVENUE,
   calculateSummary,
+  demoCommission,
+  demoExpectedDates,
+  demoTotalReturn,
   effectiveRepaymentShare,
   maxAmountForPeriod,
   revenueSplit,
@@ -139,5 +142,39 @@ describe('calculateSummary', () => {
     expect(summary.maxAmount).toBe(Math.floor((538_875 * 6) / 12));
     expect(summary.amount).toBe(300_000);
     expect(summary.canContinue).toBe(false);
+  });
+
+  it('keeps advance + commission = total return for edge and mid amounts', () => {
+    for (const amount of [10_000, 300_000, 4_000_000]) {
+      const commission = demoCommission(amount, 12);
+      const total = demoTotalReturn(amount, commission);
+      expect(total).toBe(amount + commission);
+    }
+    expect(demoCommission(300_000, 12)).toBe(76_650);
+    expect(demoCommission(4_000_000, 12)).toBe(1_022_000);
+    expect(demoCommission(300_000, 6)).toBe(Math.round(300_000 * 0.0007 * ((6 * 365) / 12)));
+  });
+
+  it('exposes commission and dates in the summary', () => {
+    const summary = calculateSummary({
+      amount: 300_000,
+      months: 12,
+      method: 'balanced',
+      balancedShare: 50,
+      deferralQuarters: 1,
+      availableLimit: 8_100_000,
+    });
+    expect(summary.commission).toBe(76_650);
+    expect(summary.totalReturn).toBe(376_650);
+    expect(summary.deferralQuarters).toBe(1);
+    expect(summary.firstPaymentDate).toBe(demoExpectedDates(12, 1).firstPaymentDate);
+    expect(summary.expectedRepaymentDate).toBe('20.10.2027');
+  });
+});
+
+describe('demoExpectedDates', () => {
+  it('shifts first payment by one quarter when deferral is on', () => {
+    expect(demoExpectedDates(12, 0).firstPaymentDate).toBe('20.01.2027');
+    expect(demoExpectedDates(12, 1).firstPaymentDate).toBe('20.04.2027');
   });
 });

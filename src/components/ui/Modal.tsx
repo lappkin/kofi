@@ -29,7 +29,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className="relative z-10 w-full max-w-lg rounded-card bg-white p-6 shadow-xl"
+        className="relative z-10 w-full max-w-lg rounded-card bg-surface p-6 shadow-panel"
       >
         <h2 id="modal-title" className="text-[20px] font-semibold leading-7 text-ink">
           {title}

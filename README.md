@@ -32,7 +32,7 @@ The production build uses the base path `/kofi/` so assets load on GitHub Pages.
 
 ## Prototype controls
 
-- **Navigation: Vertical / Horizontal** — switches layouts without resetting page or calculator state. Stored in `localStorage`.
-- **Prototype scenario** — empty advances, exhausted limit, calculator loading, calculation failure.
+- **Prototype scenario** — empty advances, exhausted limit, needs-docs/bank, docs layouts, profile empty.
+- **In-flow error demos** — login `server@error.test`; register `ServerErr1` / `#/register-invalid`; calc empty/min/max + amount `111111`; docs bad format; bank BIK/`…0000`/`…9999`/`…1111`.
 
 The calculator maximum uses an illustrative demo formula in `src/lib/financialCalculations.ts`.
