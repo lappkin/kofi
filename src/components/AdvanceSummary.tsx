@@ -4,6 +4,7 @@ import { icons } from './icons';
 import { Button } from './ui/Button';
 import { RevenueDistribution } from './RevenueDistribution';
 import { formatNumber, formatDailyRate, formatCurrency } from '@/lib/format';
+import { deferralLabel as formatDeferralLabel } from '@/lib/advanceDetail';
 import type { CalculatorSummary } from '@/lib/financialCalculations';
 
 export function AdvanceSummary({
@@ -25,7 +26,7 @@ export function AdvanceSummary({
 }) {
   const amountLabel =
     summary.amount == null || !Number.isFinite(summary.amount) ? null : formatNumber(summary.amount);
-  const deferralLabel = summary.deferralQuarters > 0 ? `${summary.deferralQuarters} квартал` : 'Нет';
+  const deferralValue = formatDeferralLabel(summary.deferralQuarters);
   const periodQuarters = Math.max(1, Math.round(summary.months / 3));
 
   return (
@@ -72,7 +73,7 @@ export function AdvanceSummary({
                 label="Ставка"
                 value={`${formatDailyRate(summary.dailyRatePercent)} в день`}
               />
-              <SummaryRow label="Отсрочка платежа" value={deferralLabel} />
+              <SummaryRow label="Отсрочка платежа" value={deferralValue} />
               <SummaryRow
                 label={
                   <span className="inline-block max-w-[196px]">Ожидаемая дата первого платежа</span>

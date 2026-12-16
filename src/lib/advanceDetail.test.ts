@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_ACCOUNT, cloneAccount } from '@/data/mockData';
 import {
   applyDemoFullRepayment,
+  deferralLabel,
   detailActionsForStatus,
   documentsForAdvance,
   principalRepaid,
@@ -40,5 +41,11 @@ describe('advanceDetail', () => {
   it('lists contract documents for issued advances', () => {
     const docs = documentsForAdvance(DEFAULT_ACCOUNT.advances[0]!);
     expect(docs[0]?.name).toContain('Договор факторинга');
+  });
+
+  it('shows deferral as Да/Нет without duration', () => {
+    expect(deferralLabel(0)).toBe('Нет');
+    expect(deferralLabel(1)).toBe('Да');
+    expect(deferralLabel(2)).toBe('Да');
   });
 });

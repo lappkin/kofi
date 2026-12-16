@@ -100,10 +100,9 @@ export function repaymentProgressRatio(advance: Advance): number {
   return Math.min(1, principalRepaid(advance) / advance.originalAmount);
 }
 
+/** Отображение поля «Отсрочка…»: Да / Нет (без длительности). */
 export function deferralLabel(quarters: number): string {
-  if (quarters <= 0) return 'Нет';
-  if (quarters === 1) return '1 квартал';
-  return `${quarters} квартала`;
+  return quarters > 0 ? 'Да' : 'Нет';
 }
 
 export function periodLabel(quarters: number): string {
